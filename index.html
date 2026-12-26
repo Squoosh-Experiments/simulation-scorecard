@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation scorecard · Squoosh AI</title>
+<style>
+*{box-sizing:border-box}body{margin:5vh auto;max-width:970px;padding:0 22px 40px;background:#faf9f6;color:#282531;font:16px/1.5 system-ui,sans-serif}h1{font:clamp(35px,5vw,62px)/1.04 Georgia;letter-spacing:-.04em;margin:24px 0}p{max-width:65ch}small{color:#5b4481;font-weight:700;letter-spacing:.08em}main{display:grid;grid-template-columns:5fr 6fr;gap:36px;padding:25px 0;border-top:1px solid #ccc}main>*{min-width:0}textarea{display:block;width:100%;margin:10px 0;font:14px/1.6 monospace;padding:12px;min-height:210px;border:1px solid #aaa;border-radius:8px;background:white;color:inherit}button{padding:9px 16px;font:600 14px system-ui;border-radius:20px;border:none;background:#523582;color:white;cursor:pointer}button+button{background:#ede9f0;color:#523582}table{width:100%;font-size:14px;border-collapse:collapse}th,td{font-weight:500;text-align:right;padding:9px 4px;border-bottom:1px solid #ddd}th:first-child{text-align:left}td{font-variant-numeric:tabular-nums}td.match{background:#e4f3ec}strong{color:#523582;font-size:20px}a{color:#523582}#warning{color:#912900}h2{margin:0;font-size:18px}@media(max-width:750px){main{display:block}section{margin-top:24px}table{font-size:12px}}
+</style>
+<small>SQUOOSH AI &nbsp; / &nbsp; RESEARCH TOOLS</small>
+<h1>Which winners did we miss?</h1>
+<p>Compare predictions with completed experiments. These six examples are fictional. Replace them with your own results. All calculations run in this browser, including offline.</p>
+<main>
+<form>
+<label for="data"><b>Experiment outcomes</b></label>
+<textarea id="data" spellcheck="false">id,forecast,observed
+demo-01,original,original
+demo-02,variant,variant
+demo-03,variant,inconclusive
+demo-04,inconclusive,variant
+demo-05,original,variant
+demo-06,inconclusive,inconclusive</textarea>
+<button>Score rows</button> <button type="reset">Load example</button>
+<p id="warning" role="alert"></p>
+<p>Use simple IDs without commas or quotes. Use <b>original</b>, <b>variant</b> or <b>inconclusive</b> for both labels. Leave pending experiments out.</p>
+</form>
+<section aria-live="polite" id="report">
+<h2>Forecast ↓ &nbsp; Observed outcome →</h2>
+<table><thead><tr><th>Forecast</th><th>Original</th><th>Variant</th><th>Inconclusive</th></tr></thead><tbody></tbody></table>
+<div id="metrics"></div>
+</section>
+</main>
+<p>If you only tested the changes your model recommended, you cannot measure how many winners it missed. Use a complete evaluation set. This calculation counts outcomes, without estimating revenue or statistical significance.</p>
+<a href="https://squoosh.ai/research">Squoosh AI research</a> · <a href="https://github.com/Squoosh-Experiments/simulation-scorecard">Code and methods</a>
+<script>
+const find = id => document.getElementById(id);
+const labels = ['original','variant','inconclusive'];
+function score() {
+  const lines = find('data').value.trim().split(/\r?\n/);
+  const ids = new Set();
+  const matrix = labels.map(()=>[0,0,0]);
+  const fail = message => {find('warning').textContent = message;};
+  find('report').hidden = true;
+  if(lines.shift() !== 'id,forecast,observed' || !lines.length)
+    return fail('Use the example header followed by at least one row.');
+  for (const [i,line] of lines.entries()) {
+    const values = line.split(',');
+    const [id,prediction,result] = values;
+    const p = labels.indexOf(prediction), y = labels.indexOf(result);
+    if(values.length !== 3 || !id.trim() || id.includes('"') || ids.has(id.trim()) || p<0 || y<0)
+      return fail('Check ID, labels and number of columns on line '+(i+2)+'.');
+    ids.add(id.trim());
+    matrix[p][y]++;
+  }
+  const table = document.querySelector('tbody');
+  table.replaceChildren();
+  matrix.forEach((row,i)=>{
+    const tr = table.insertRow();
+    tr.appendChild(document.createElement('th')).textContent = labels[i];
+    row.forEach((value,j)=>{
+      const cell = tr.insertCell();
+      cell.textContent = value;
+      if(i===j) cell.className = 'match';
+    });
+  });
+  const wins = matrix[1][1], missed = matrix[0][1] + matrix[2][1];
+  const correct = matrix[0][0]+wins+matrix[2][2];
+  const metrics = find('metrics');
+  metrics.replaceChildren();
+  function metric(value,label) {
+    const p = document.createElement('p');
+    p.appendChild(document.createElement('strong')).textContent = value;
+    p.append(' '+label);
+    metrics.appendChild(p);
+  }
+  const ratio = (a,b)=>b ? a+' / '+b+' ('+(100*a/b).toFixed(1)+'%)' : 'N/A';
+  metric(ratio(correct,ids.size),'of forecasts matched.');
+  metric(ratio(wins,matrix[1].reduce((a,b)=>a+b,0)),'of recommended variants won.');
+  metric(ratio(wins,wins+missed),'of all winning variants were picked.');
+  metric(missed,'winning variant'+(missed===1?' was':'s were')+' missed.');
+  find('warning').textContent = '';
+  find('report').hidden = false;
+}
+document.querySelector('form').onsubmit = e=>{e.preventDefault();score()};
+document.querySelector('form').onreset = ()=>setTimeout(score,0);
+find('data').oninput = ()=>{find('report').hidden=true};
+score();
+</script>
+</html>
