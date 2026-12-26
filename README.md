@@ -2,7 +2,9 @@
 
 How often does a simulated audience pick a change that wins with real people? How many good ideas would you have missed by following its advice?
 
-This small tool from [Squoosh AI](https://squoosh.ai/) answers both questions for completed digital experiments. It works with predictions from any model or a team of people. Runs locally with Python 3.9+ and the standard library. No account, API or upload.
+This small tool from [Squoosh AI](https://squoosh.ai/) answers both questions for completed digital experiments. It works with predictions from any model or a team of people. [Download the offline browser scorecard](https://github.com/Squoosh-Experiments/simulation-scorecard/releases/download/v1.0.0/scorecard.html) and open it in your browser. Paste rows using the example header and select **Score rows**. Everything runs on your device. Use simple IDs without quotes or commas.
+
+The command line version runs locally with Python 3.9+ and the standard library. Neither version requires an account, API or upload.
 
 ## Try six fictional decisions
 
