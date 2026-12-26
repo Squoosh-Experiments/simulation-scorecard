@@ -1,0 +1,7 @@
+id,forecast,observed
+demo-01,original,original
+demo-02,variant,variant
+demo-03,variant,inconclusive
+demo-04,inconclusive,variant
+demo-05,original,variant
+demo-06,inconclusive,inconclusive
